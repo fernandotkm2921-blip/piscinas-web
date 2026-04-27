@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piscinas & Spa Pro</title>
+<style>
+body { font-family: 'Segoe UI', sans-serif; margin:0; background:#eef3f8; }
+header { background:linear-gradient(90deg,#0077b6,#00b4d8); color:white; padding:40px; text-align:center; }
+nav { background:#023e8a; padding:12px; text-align:center; }
+nav a { color:white; margin:0 15px; text-decoration:none; }
+section { padding:40px; }
+h2 { text-align:center; margin-bottom:30px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+.card { background:white; border-radius:15px; padding:20px; box-shadow:0 6px 15px rgba(0,0,0,0.1); }
+button { background:#00b4d8; border:none; padding:10px; color:white; border-radius:8px; cursor:pointer; }
+.cart { position:fixed; right:0; top:0; width:320px; height:100%; background:white; box-shadow:-3px 0 15px rgba(0,0,0,0.2); padding:20px; overflow:auto; }
+.admin { background:#fff; margin-top:40px; padding:20px; border-radius:12px; }
+input { padding:8px; margin:5px 0; width:100%; }
+.whatsapp { position:fixed; bottom:20px; right:20px; background:#25D366; color:white; padding:15px; border-radius:50%; text-decoration:none; font-size:20px; }
+footer { background:#03045e; color:white; text-align:center; padding:20px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Piscinas & Spa Pro</h1>
+<p>Construcción, mantenimiento y tienda profesional</p>
+<p>📞 0980497969 - Cotizaciones por WhatsApp</p>
+</header>
+
+<nav>
+<a href="#servicios">Servicios</a>
+<a href="#productos">Tienda</a>
+</nav>
+
+<section id="servicios">
+<h2>Servicios</h2>
+<div class="grid">
+<div class="card"><h3>Construcción de Piscinas</h3></div>
+<div class="card"><h3>Mantenimiento</h3></div>
+<div class="card"><h3>Hidromasajes</h3></div>
+<div class="card"><h3>Saunas y Turcos</h3></div>
+</div>
+</section>
+
+<section id="productos">
+<h2>Tienda</h2>
+<div class="grid" id="productList"></div>
+</section>
+
+<div class="cart">
+<h3>Carrito</h3>
+<ul id="cartItems"></ul>
+<p>Total: $<span id="total">0</span></p>
+<button onclick="sendWhatsApp()">Enviar pedido</button>
+</div>
+
+<section class="admin">
+<h2>Panel Administrador</h2>
+<input type="text" id="name" placeholder="Nombre producto">
+<input type="number" id="price" placeholder="Precio">
+<button onclick="addProduct()">Agregar producto</button>
+</section>
+
+<a class="whatsapp" href="https://wa.me/593980497969" target="_blank">💬</a>
+
+<footer>
+<p>© 2026 Piscinas & Spa Pro</p>
+</footer>
+
+<script>
+let cart = [];
+let total = 0;
+let products = JSON.parse(localStorage.getItem('products')) || [
+  {name:'Cloro',price:10},
+  {name:'Floculante',price:8}
+];
+
+function renderProducts(){
+  const container = document.getElementById('productList');
+  container.innerHTML='';
+  products.forEach(p=>{
+    container.innerHTML += `<div class="card"><h3>${p.name}</h3><p>$${p.price}</p><button onclick="addToCart('${p.name}',${p.price})">Agregar</button></div>`;
+  });
+}
+
+function addProduct(){
+  const name=document.getElementById('name').value;
+  const price=parseFloat(document.getElementById('price').value);
+  if(!name || !price) return alert('Completa los datos');
+  products.push({name,price});
+  localStorage.setItem('products',JSON.stringify(products));
+  renderProducts();
+}
+
+function addToCart(name,price){
+  cart.push({name,price});
+  const list=document.getElementById('cartItems');
+  const item=document.createElement('li');
+  item.textContent=`${name} - $${price}`;
+  list.appendChild(item);
+  total+=price;
+  document.getElementById('total').textContent=total;
+}
+
+function sendWhatsApp(){
+  let message='Pedido:%0A';
+  cart.forEach(p=>{
+    message+=`${p.name} - $${p.price}%0A`;
+  });
+  message+=`Total: $${total}`;
+  window.open(`https://wa.me/593980497969?text=${message}`,'_blank');
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
